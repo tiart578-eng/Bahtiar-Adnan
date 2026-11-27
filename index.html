@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LKS Online IPAS Kelas IV - Gaya di Sekitar Kita</title>
+<style>
+:root{--blue:#bfe3ff;--blue2:#7fc4f5;--ink:#1d1d2b;--green:#b6ff3b;--purple:#c9b6ff;--purple2:#8a63e8;--ok:#2fb36b;--bad:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Trebuchet MS",Verdana,sans-serif;background:linear-gradient(160deg,#eef7ff,#f3ecff);color:var(--ink);font-size:18px;line-height:1.5}
+#top{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--ink);padding:8px 12px;display:flex;gap:10px;align-items:center}
+#pb{flex:1;height:16px;background:#444;border-radius:20px;overflow:hidden}
+#pf{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .4s}
+#pt{color:#fff;font-size:14px;min-width:42px}
+#snd{background:var(--purple);border:3px solid #fff;border-radius:20px;font-size:15px;padding:4px 10px;cursor:pointer;font-family:inherit}
+#app{max-width:820px;margin:0 auto;padding:62px 14px 120px}
+.card{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:18px;box-shadow:8px 8px 0 var(--purple)}
+h1{font-size:30px;margin:6px 0;text-align:center}h2{margin:4px 0 10px;font-size:24px;background:var(--green);display:inline-block;padding:2px 14px;border-radius:14px;border:3px solid var(--ink)}
+h3{margin:14px 0 4px;color:var(--purple2)}
+.mrow{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.bubble{background:var(--blue);border:3px solid var(--ink);border-radius:18px;padding:8px 14px;font-size:16px;flex:1}
+.mrow svg{flex:none;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.box{background:#f4efff;border-left:8px solid var(--purple2);border-radius:12px;padding:8px 14px;margin:10px 0}
+.scene{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+.sc{background:var(--blue);border:3px solid var(--ink);border-radius:16px;padding:8px 14px;text-align:center;font-size:42px}
+.sc small{display:block;font-size:16px}
+.chips span{display:inline-block;background:var(--green);border:3px solid var(--ink);border-radius:20px;padding:2px 12px;margin:3px}
+.q{border:3px dashed var(--purple2);border-radius:18px;padding:10px 14px;margin:12px 0;background:#fcfbff}
+.q.good{border-color:var(--ok);border-style:solid}.q.wrong{border-color:var(--bad);border-style:solid}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:var(--blue);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;margin:6px 0;cursor:pointer;min-height:48px}
+.opt:hover{background:#d9efff}.opt.sel{background:var(--purple);}.opt.ok{background:#b9f3cf}.opt.no{background:#ffd0d2}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid var(--ink);border-radius:14px;background:#fff}
+.btn{font:inherit;font-size:20px;font-weight:bold;border:4px solid var(--ink);border-radius:20px;padding:12px 26px;cursor:pointer;background:var(--green);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}.btn.p{background:var(--purple)}.btn:disabled{opacity:.4;cursor:not-allowed}
+#nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);border-top:4px solid var(--ink);padding:10px;display:flex;gap:10px;justify-content:center}
+#nav .btn{flex:1;max-width:260px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.star{position:fixed;font-size:30px;pointer-events:none;z-index:9;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-160px) rotate(300deg);opacity:0}}
+.score{font-size:64px;text-align:center;color:var(--purple2);margin:0}
+.pb{font-size:16px;margin:8px 0;padding:8px 12px;border-radius:12px;border:2px solid var(--ink)}.pb.g{background:#e3fbec}.pb.b{background:#ffe9ea}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+@media(max-width:520px){body{font-size:16px}h1{font-size:24px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="top"><div id="pb"><div id="pf"></div></div><span id="pt">0%</span><button id="snd" onclick="toggleSnd()">🔊 Suara</button></div>
+<div id="app"></div>
+<div id="nav"><button class="btn p" id="bk" onclick="go(-1)">⬅ Kembali</button><button class="btn" id="nx" onclick="go(1)">Lanjut ➡</button></div>
+
+<script>
+/* ===== DATA SOAL (mudah diedit) ===== */
+// Pemantik: [pertanyaan, [pilihan], indeks jawaban benar]
+const PEM=[
+[["Tarikan dan dorongan disebut ...",["gaya","cahaya","suara"],0],
+ ["Gaya yang berasal dari otot manusia atau hewan disebut gaya ...",["magnet","otot","gravitasi"],1],
+ ["Apel jatuh ke tanah karena ditarik oleh gaya ...",["gravitasi","gesek","otot"],0],
+ ["Karet katapel kembali ke bentuk semula setelah dilepas. Itu gaya ...",["magnet","gesek","pegas"],2],
+ ["Gaya dapat membuat benda yang diam menjadi ...",["bergerak","hilang","berwarna"],0]],
+[["Gaya gesek terjadi saat dua benda saling ...",["bergesekan","menjauh","melayang"],0],
+ ["Arah gaya gesek ... dengan arah gerak benda.",["sama","berlawanan","tegak lurus"],1],
+ ["Di lantai yang licin, gaya gesek menjadi ...",["lebih besar","lebih kecil","tidak ada"],1],
+ ["Mendorong benda beroda lebih mudah karena luas permukaan yang bersentuhan ...",["lebih kecil","lebih besar","sama saja"],0],
+ ["Paku pada sol sepatu bola berguna untuk ... gaya gesek.",["memperkecil","menghilangkan","memperbesar"],2]],
+[["Magnet dapat menarik benda yang terbuat dari ...",["plastik","besi","kayu"],1],
+ ["Ujung magnet disebut kutub, yaitu kutub ...",["Utara dan Selatan","Timur dan Barat","Atas dan Bawah"],0],
+ ["Dua kutub magnet yang sejenis jika didekatkan akan ...",["tarik-menarik","saling menolak","diam saja"],1],
+ ["Gaya magnet paling kuat ada di bagian ...",["tengah magnet","kutub magnet","bungkus magnet"],1],
+ ["Jarum kompas dibuat dari ...",["magnet","kain","karet"],0]]];
+const PG=[
+["Gaya adalah ...",["tarikan atau dorongan","warna benda","bunyi benda"],0],
+["Ian dan Banu mendorong kontainer memakai gaya ...",["magnet","otot","gravitasi"],1],
+["Contoh kegiatan yang memakai gaya otot adalah ...",["daun jatuh dari pohon","anak mendorong pintu","paku menempel di magnet"],1],
+["Benda yang bisa kembali ke bentuk semula setelah ditarik adalah ...",["karet gelang","batu","kertas"],0],
+["Memberi pelumas pada roda pagar bertujuan untuk ...",["memperbesar gaya gesek","memperkecil gaya gesek","menambah berat pagar"],1],
+["Dua tim tarik tambang menarik sama kuat. Akibatnya ...",["tali putus","tim putih menang","tidak ada yang bergerak"],2],
+["Benda yang TIDAK dapat ditarik magnet adalah ...",["paku besi","jarum peniti","penggaris plastik"],2],
+["Kutub magnet yang berbeda jika didekatkan akan ...",["saling tarik","saling tolak","saling menjauh"],0],
+["Gaya yang membuat kita tidak melayang di Bumi adalah gaya ...",["gesek","gravitasi","pegas"],1],
+["Sol sepatu bola dipasangi paku agar pemain ...",["lari lebih berat","tidak mudah terpeleset","sepatunya mahal"],1]];
+const BS=[["Saat mendorong pagar, kita menggunakan gaya otot.",true],
+["Gaya bisa membuat benda bergerak tetapi tidak dapat mengubah bentuk benda.",false],
+["Roda digunakan untuk memperkecil gaya gesek.",true],
+["Jika kutub utara dan selatan dua magnet didekatkan, keduanya saling menolak.",false],
+["Magnet dapat menarik benda besi tanpa menyentuhnya.",true]];
+// Isian & cerita: [soal, [kata jawaban yang diterima], jawaban tampil]
+const IS=[["Tarikan dan dorongan disebut ... .",["gaya"],"gaya"],
+["Gaya yang terjadi saat dua benda saling bergesekan disebut gaya ... .",["gesek"],"gesek"],
+["Ujung magnet disebut ... .",["kutub"],"kutub"],
+["Selain besi, magnet juga dapat menarik nikel dan ... .",["kobalt"],"kobalt"],
+["Gaya yang menarik benda ke pusat Bumi disebut gaya ... .",["gravitasi"],"gravitasi"]];
+const CR=[["Dina mendorong meja ke arah timur. Gaya gesek antara meja dan lantai arahnya ke ... .",["barat"],"barat"],
+["Budi menarik karet katapel sampai panjang, lalu dilepas. Gaya yang membuat karet kembali ke bentuk semula adalah gaya ... .",["pegas"],"pegas"],
+["Rani melepas bola dari tangannya dan bola jatuh ke lantai. Bola jatuh karena gaya ... .",["gravitasi"],"gravitasi"],
+["Pintu kulkas di rumah Ayu menutup rapat karena memakai ... .",["magnet"],"magnet"],
+["Ayah memberi pelumas pada roda pagar. Gaya gesek roda menjadi lebih ... .",["kecil","berkurang","sedikit"],"kecil"]];
+// Uraian: [soal, [kata kunci (salah satu cukup)], contoh jawaban]
+const UR=[["Apa yang dimaksud dengan gaya?",["tarik","dorong"],"Gaya adalah tarikan atau dorongan pada benda."],
+["Sebutkan 2 benda yang dapat ditarik oleh magnet!",["besi","paku","peniti","jarum","klip","baja","nikel","kobalt"],"Contoh: paku besi dan peniti (benda dari besi, nikel, atau kobalt)."],
+["Mengapa kita mudah terpeleset di lantai yang licin?",["kecil","sedikit","kurang","rendah"],"Karena permukaan licin membuat gaya gesek menjadi kecil."],
+["Sebutkan 2 manfaat magnet dalam kehidupan sehari-hari!",["kompas","kulkas","maglev","papan magnet","penyimpan","pengisi","charger","tempat pensil"],"Contoh: jarum kompas dan pintu kulkas."],
+["Apa pengaruh gaya terhadap benda? Berikan 1 contoh!",["gerak","bentuk","arah","berhenti","diam"],"Gaya dapat membuat benda bergerak, berhenti, berubah arah, atau berubah bentuk."]];
+const BEL=[["🏋️ Mengangkat tas","otot"],["🍎 Apel jatuh dari pohon","gravitasi"],["🏹 Karet katapel ditarik lalu dilepas","pegas"],["🧲 Paku menempel pada magnet","magnet"],["👟 Telapak sepatu dan lantai bergesekan","gesek"]];
+const JENIS=["otot","gesek","pegas","magnet","gravitasi"];
+
+/* ===== MASKOT ===== */
+const MAS='<svg viewBox="0 0 100 100" width="74" height="74"><line x1="50" y1="18" x2="50" y2="5" stroke="#1d1d2b" stroke-width="4"/><circle cx="50" cy="6" r="6" fill="#b6ff3b" stroke="#1d1d2b" stroke-width="3"/><circle cx="50" cy="56" r="38" fill="#c9b6ff" stroke="#1d1d2b" stroke-width="4"/><circle cx="36" cy="50" r="9" fill="#fff" stroke="#1d1d2b" stroke-width="3"/><circle cx="64" cy="50" r="9" fill="#fff" stroke="#1d1d2b" stroke-width="3"/><circle cx="38" cy="52" r="4" fill="#1d1d2b"/><circle cx="66" cy="52" r="4" fill="#1d1d2b"/><path d="M34 70 Q50 86 66 70" fill="none" stroke="#1d1d2b" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="66" r="5" fill="#ffb6d9"/><circle cx="76" cy="66" r="5" fill="#ffb6d9"/></svg>';
+
+/* ===== STATE ===== */
+let A={},idx=0,snd=true,user={nama:"",kelas:""},graded=false,ctx;
+const $=id=>document.getElementById(id);
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+
+/* ===== SUARA & ANIMASI ===== */
+function beep(f,d,t){if(!snd)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type=t||"sine";g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.stop(ctx.currentTime+d)}catch(e){}}
+function sOk(){beep(660,.15);setTimeout(()=>beep(880,.25),130)}
+function sNo(){beep(180,.3,"triangle")}
+function toggleSnd(){snd=!snd;$("snd").textContent=snd?"🔊 Suara":"🔇 Senyap";if(snd)beep(520,.1)}
+function burst(){for(let i=0;i<14;i++){const s=document.createElement("span");s.className="star";s.textContent=["⭐","✨","🌟","💚"][i%4];s.style.left=(20+Math.random()*60)+"vw";s.style.top=(40+Math.random()*30)+"vh";document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function say(t){const b=document.querySelector(".bubble");if(b)b.innerHTML=t}
+
+/* ===== KOMPONEN SOAL ===== */
+function mc(k,q,fb){const a=A[k];let h='<div class="q'+(fb&&a!==undefined?(a===q[2]?' good':' wrong'):'')+'"><b>'+q[0]+'</b>';
+q[1].forEach((o,i)=>{let c="opt";if(fb&&a!==undefined)c+=i===q[2]?" ok":(i===a?" no":"");else if(a===i)c+=" sel";
+h+='<button class="'+c+'" onclick="pick(\''+k+'\','+i+','+fb+','+q[2]+')">'+"ABC"[i]+". "+o+'</button>'});return h+'</div>'}
+function pick(k,i,fb,c){if(fb&&A[k]!==undefined)return;A[k]=i;const y=scrollY;render();scrollTo(0,y);
+if(fb){if(i===c){burst();sOk();say("Hore, jawabanmu benar! 🎉")}else{sNo();say("Belum tepat. Coba baca lagi materinya ya! 💪")}}}
+function tf(k,q){const a=A[k];return '<div class="q"><b>'+q[0]+'</b><div style="display:flex;gap:10px">'+[["Benar",true],["Salah",false]].map(x=>'<button class="opt'+(a===x[1]?' sel':'')+'" style="text-align:center" onclick="pick(\''+k+'\','+x[1]+',false)">'+(x[1]?"✅ ":"❌ ")+x[0]+'</button>').join("")+'</div></div>'}
+function txt(k,q,area){return '<div class="q"><b>'+q[0]+'</b>'+(area?'<textarea rows="3" placeholder="Tulis jawabanmu di sini..." oninput="A[\''+k+'\']=this.value">':'<input type="text" placeholder="Ketik jawabanmu..." value="'+(A[k]||"").replace(/"/g,"&quot;")+'" oninput="A[\''+k+'\']=this.value">')+(area?(A[k]||"")+'</textarea>':"")+'</div>'}
+function group(title,desc,arr,fn,pre){return '<h2>'+title+'</h2><p>'+desc+'</p>'+arr.map((q,i)=>fn(pre+i,q)).join("")}
+
+/* ===== MATERI ===== */
+const SCENE=(a,b,c)=>'<div class="sc">'+a+'<small>'+b+'</small></div>';
+const MAT=[
+'<h2>A. Apa Itu Gaya?</h2><p>Ian dan Banu ingin memindahkan kontainer. Mengangkatnya terlalu berat! Lalu Ian menarik dan Banu mendorong. Hore, kontainer bergerak! 🎉</p><div class="scene">'+SCENE("🧒➡️📦","Mendorong")+SCENE("📦⬅️🧒","Menarik")+'</div><div class="box"><b>Gaya</b> adalah tarikan atau dorongan pada benda. Gaya dapat membuat benda diam menjadi bergerak, mengubah arah gerak, dan mengubah bentuk benda.</div><h3>Gaya punya arah dan kekuatan</h3><p>Pada tarik tambang, tim putih menarik ke kiri dan tim merah ke kanan. Jika sama kuat, tali tidak bergerak. Jika satu tim lebih kuat, tim yang lemah tertarik. 🪢</p><h3>Macam-macam gaya</h3><div class="chips"><span>💪 Gaya otot</span><span>🔥 Gaya gesek</span><span>🌀 Gaya pegas</span><span>🧲 Gaya magnet</span><span>🍎 Gaya gravitasi</span></div><p><b>Gaya otot</b>: gaya dari otot manusia atau hewan. <b>Gaya pegas</b>: terjadi pada benda elastis, seperti karet katapel. <b>Gaya gravitasi</b>: gaya yang menarik benda ke pusat Bumi.</p>',
+'<h2>B. Menyelidiki Gaya Gesek</h2><p>Banu terpeleset karena lantainya licin. Ayo cari tahu sifat gaya gesek! 🛹</p><svg viewBox="0 0 400 140" style="width:100%;max-width:420px;display:block;margin:auto"><rect x="0" y="100" width="400" height="30" fill="#c9b6ff" stroke="#1d1d2b" stroke-width="3"/><rect x="140" y="50" width="120" height="50" rx="8" fill="#bfe3ff" stroke="#1d1d2b" stroke-width="3"/><text x="170" y="82" font-size="22">📦 gerak</text><path d="M20 75H130" stroke="#2fb36b" stroke-width="6" marker-end="url(#a)"/><path d="M380 112H270" stroke="#e5484d" stroke-width="6" marker-end="url(#a)"/><defs><marker id="a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#1d1d2b"/></marker></defs><text x="10" y="40" font-size="15">gaya otot →</text><text x="270" y="95" font-size="15" fill="#e5484d">← gaya gesek</text></svg><div class="box"><b>Gaya gesek</b> terjadi saat dua benda saling bergesekan.</div><h3>Sifat gaya gesek</h3><p>1️⃣ Arah gaya gesek <b>berlawanan</b> dengan arah gerak benda.</p><p>2️⃣ Dipengaruhi <b>luas permukaan</b> yang bersentuhan. Benda beroda lebih mudah didorong karena luas sentuhnya kecil. ♿</p><p>3️⃣ Dipengaruhi <b>kasar atau licinnya</b> permukaan. Permukaan licin memperkecil gaya gesek, permukaan kasar memperbesar gaya gesek.</p><div class="box">Contoh: pelumas pada roda pagar memperkecil gaya gesek. Paku pada sepatu bola memperbesar gaya gesek agar tidak terpeleset. ⚽</div>',
+'<h2>C. Menyelidiki Gaya Magnet</h2><p>Ekskavator magnet bisa mengangkat rongsokan besi! 🏗️</p><svg viewBox="0 0 400 110" style="width:100%;max-width:420px;display:block;margin:auto"><rect x="60" y="30" width="100" height="50" fill="#e5484d" stroke="#1d1d2b" stroke-width="3"/><rect x="160" y="30" width="100" height="50" fill="#7fc4f5" stroke="#1d1d2b" stroke-width="3"/><text x="98" y="65" font-size="26" font-weight="bold">U</text><text x="198" y="65" font-size="26" font-weight="bold">S</text><text x="290" y="68" font-size="40">📎</text><text x="270" y="25" font-size="14">tertarik!</text></svg><div class="box"><b>Magnet</b> adalah benda yang bisa menarik benda-benda dari besi.</div><p>🧲 Magnet menarik benda dari <b>besi, nikel, dan kobalt</b>. Karet, plastik, dan kayu tidak ditarik magnet.</p><p>🧲 Magnet punya dua <b>kutub</b>: Utara (U) dan Selatan (S). Gaya magnet paling kuat ada di kutubnya.</p><p>🧲 Kutub <b>sejenis</b> saling menolak. Kutub <b>berbeda</b> saling tarik.</p><p>🧲 Magnet dapat menarik benda <b>tanpa menyentuhnya</b>. Semakin dekat, tarikannya semakin kuat.</p><div class="box">Manfaat magnet: jarum kompas 🧭, pintu kulkas, kereta maglev 🚄, dan papan magnet untuk menyimpan alat.</div>'];
+const pemSlide=n=>'<h2>Soal Pemantik '+"ABC"[n]+'</h2><p>Klik jawaban yang benar. Kamu akan langsung tahu hasilnya!</p>'+PEM[n].map((q,i)=>mc("p"+n+"_"+i,q,true)).join("");
+
+/* ===== DAFTAR SLIDE ===== */
+const S=[
+{id:"cover",m:"Halo! Aku Robo Gaya. Isi namamu, lalu tekan START ya!",h:()=>'<h1>📘 Lembar Kerja Siswa (LKS) Online</h1><p style="text-align:center"><b>Mata Pelajaran: IPAS</b> &nbsp;|&nbsp; <b>Kelas: IV SD</b> &nbsp;|&nbsp; <b>Bab 2: Gaya di Sekitar Kita</b></p><p>Nama siswa:</p><input type="text" id="nm" placeholder="Tulis namamu" value="'+user.nama.replace(/"/g,"&quot;")+'" oninput="user.nama=this.value"><p>Kelas:</p><input type="text" id="kl" placeholder="Contoh: IV A" value="'+user.kelas.replace(/"/g,"&quot;")+'" oninput="user.kelas=this.value"><p style="text-align:center;margin-top:18px"><button class="btn" style="font-size:28px;padding:16px 50px" onclick="start()">▶ START</button></p>'},
+{id:"tujuan",m:"Ini yang akan kamu capai hari ini!",h:()=>'<h2>🎯 Tujuan Pembelajaran</h2><p>Setelah belajar, kamu dapat:</p><p>✅ Menjelaskan pengertian gaya sebagai tarikan atau dorongan.</p><p>✅ Menyebutkan macam-macam gaya dan pengaruh gaya pada benda.</p><p>✅ Menyelidiki sifat-sifat gaya gesek.</p><p>✅ Menyelidiki sifat-sifat magnet dan manfaatnya.</p><p>✅ Memanfaatkan gaya untuk memecahkan masalah sehari-hari.</p>'},
+{id:"petunjuk",m:"Baca dulu petunjuknya ya!",h:()=>'<h2>📋 Petunjuk Pengerjaan</h2><p>1️⃣ Baca materi dengan teliti.</p><p>2️⃣ Kerjakan 5 soal pemantik setelah tiap materi.</p><p>3️⃣ Tekan tombol <b>Lanjut</b> untuk pindah halaman dan <b>Kembali</b> untuk mengulang.</p><p>4️⃣ Tekan tombol 🔊 di atas jika ingin mematikan suara.</p><p>5️⃣ Kerjakan dengan jujur dan semangat!</p>'},
+{id:"m0",m:"Ayo kenalan dengan gaya!",h:()=>MAT[0]},
+{id:"p0",m:"Waktunya mencoba! Pilih jawabanmu.",h:()=>pemSlide(0)},
+{id:"m1",m:"Hati-hati, jangan terpeleset ya!",h:()=>MAT[1]},
+{id:"p1",m:"Kamu pasti bisa!",h:()=>pemSlide(1)},
+{id:"m2",m:"Wah, magnet itu keren sekali!",h:()=>MAT[2]},
+{id:"p2",m:"Ini pemantik terakhir!",h:()=>pemSlide(2)},
+{id:"pet2",m:"Baca cara mengerjakan tiap jenis soal ya!",h:()=>'<h2>📋 Petunjuk Mengerjakan Soal</h2><div class="box"><b>🔘 Pilihan Ganda</b><br>Baca soal, lalu klik satu jawaban yang paling benar.</div><div class="box"><b>✅❌ Benar atau Salah</b><br>Baca pernyataan, lalu klik tombol <b>Benar</b> atau <b>Salah</b>.</div><div class="box"><b>✏️ Isian Singkat</b><br>Ketik satu kata yang tepat pada kolom jawaban.</div><div class="box"><b>📝 Uraian</b><br>Tulis jawabanmu dengan kalimat sederhana.</div><div class="box"><b>📖 Soal Cerita</b><br>Baca ceritanya, lalu ketik kata yang tepat.</div><p>Jawaban diperiksa otomatis setelah kamu menekan <b>Selesai</b>.</p>'},
+{id:"bel",m:"Ayo belajar sambil bermain! Pasangkan dulu ya.",h:()=>'<h2>🎮 Soal Belajar</h2><p>Amati kegiatan pada gambar, lalu <b>pasangkan</b> dengan jenis gaya yang tepat. (Tidak dihitung nilai)</p>'+BEL.map((b,i)=>{const a=A["bel"+i],r=a===undefined?"":(a===b[1]?" ✅ Tepat!":" ❌ Coba lagi");return '<div class="row"><div style="font-size:20px">'+b[0]+'</div><div><select onchange="belPick('+i+',this.value)"><option value="">-- pilih gaya --</option>'+JENIS.map(j=>'<option value="'+j+'"'+(a===j?' selected':'')+'>Gaya '+j+'</option>').join("")+'</select>'+r+'</div></div>'}).join("")},
+{id:"pg",m:"Pilih satu jawaban yang paling benar.",h:()=>group("🔘 Latihan 1: Pilihan Ganda","Soal 1-10",PG,(k,q)=>mc(k,q,false),"pg")},
+{id:"bs",m:"Teliti ya, benar atau salah?",h:()=>group("✅❌ Latihan 2: Benar atau Salah","Soal 11-15",BS,tf,"bs")},
+{id:"is",m:"Ketik satu kata yang tepat!",h:()=>group("✏️ Latihan 3: Isian Singkat","Soal 16-20",IS,(k,q)=>txt(k,q,false),"is")},
+{id:"ur",m:"Tulis jawabanmu dengan kalimat sendiri.",h:()=>group("📝 Latihan 4: Uraian","Soal 21-25",UR,(k,q)=>txt(k,q,true),"ur")},
+{id:"cr",m:"Soal terakhir! Semangat!",h:()=>group("📖 Latihan 5: Soal Cerita","Soal 26-30",CR,(k,q)=>txt(k,q,false),"cr")},
+{id:"hasil",m:"Ini hasil kerjamu!",h:hasil},
+{id:"tutup",m:"Terima kasih sudah belajar bersamaku!",h:()=>'<h1>🎉 Selamat, '+(user.nama||"Teman Hebat")+'! 🎉</h1><p style="text-align:center;font-size:60px;margin:0">🏆</p><p style="text-align:center">Kamu sudah menyelesaikan LKS <b>Gaya di Sekitar Kita</b>. Kamu hebat!</p><div class="box">💡 Ingat: gaya ada di sekitar kita, saat mendorong, menarik, berjalan, bahkan saat apel jatuh. Terus bertanya, terus mencoba, dan jangan takut salah. Belajar itu menyenangkan!</div><p style="text-align:center"><button class="btn" onclick="restart()">🔄 Ulangi dari Awal</button></p>'}];
+
+/* ===== PENILAIAN ===== */
+function okq(t,i){const k=t+i,a=A[k];if(a===undefined||a==="")return false;
+if(t==="pg")return a===PG[i][2];if(t==="bs")return a===BS[i][1];
+const n=norm(a);if(t==="ur")return UR[i][1].some(w=>n.includes(w));
+const L=t==="is"?IS:CR;return L[i][1].some(w=>n.split(" ").includes(w)||n.includes(w))}
+function shownAns(t,i){const a=A[t+i];if(a===undefined||a==="")return "(kosong)";if(t==="pg")return PG[i][1][a];if(t==="bs")return a?"Benar":"Salah";return a}
+function rightAns(t,i){return t==="pg"?PG[i][1][PG[i][2]]:t==="bs"?(BS[i][1]?"Benar":"Salah"):t==="is"?IS[i][2]:t==="cr"?CR[i][2]:UR[i][2]}
+function hasil(){const T=[["pg",PG,"Pilihan Ganda"],["bs",BS,"Benar/Salah"],["is",IS,"Isian Singkat"],["ur",UR,"Uraian"],["cr",CR,"Soal Cerita"]];let ben=0,tot=0,det="",rin="";
+T.forEach(g=>{let b=0;g[1].forEach((q,i)=>{const o=okq(g[0],i);if(o)b++;tot++;det+='<div class="pb '+(o?'g':'b')+'">'+(o?"✅":"❌")+' <b>'+q[0]+'</b><br>Jawabanmu: '+shownAns(g[0],i)+(o?"":'<br>Jawaban yang benar / contoh: <b>'+rightAns(g[0],i)+'</b>')+'</div>'});ben+=b;rin+='<p>'+g[2]+': <b>'+b+' / '+g[1].length+'</b></p>'});
+const sk=Math.round(ben/tot*100);const msg=sk>=90?"Luar biasa! Kamu sangat hebat! 🌟":sk>=75?"Hebat! Sedikit lagi sempurna. Teruskan! 👏":sk>=50?"Bagus! Ayo belajar lagi supaya makin pintar. 💪":"Jangan menyerah ya! Baca materi lagi lalu coba ulangi. Kamu pasti bisa! 🌈";
+setTimeout(()=>{if(sk>=50){burst();sOk()}},300);
+return '<h2>🏅 Hasil Evaluasi</h2><p style="text-align:center">'+(user.nama||"Siswa")+' '+(user.kelas?"("+user.kelas+")":"")+'</p><p class="score">'+sk+'</p><p style="text-align:center"><b>'+ben+' dari '+tot+' soal benar</b> (tiap soal benar bernilai 3,33 poin)</p><div class="box">'+msg+'</div>'+rin+'<p style="text-align:center"><button class="btn p" onclick="retry()">🔁 Ulangi Latihan</button></p><h3>📚 Pembahasan</h3><p style="font-size:14px">Catatan: soal uraian diperiksa otomatis dengan kata kunci, jadi guru dapat menilai ulang.</p>'+det}
+
+/* ===== NAVIGASI ===== */
+function belPick(i,v){if(!v)return;A["bel"+i]=v;const ok=v===BEL[i][1];ok?(burst(),sOk()):sNo();const y=scrollY;render();scrollTo(0,y);say(ok?"Pasangan yang tepat! 🎉":"Hmm, coba pilih yang lain ya! 🤔")}
+function start(){if(!user.nama.trim()){sNo();const c=document.querySelector(".card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");say("Isi namamu dulu ya, supaya aku bisa memanggilmu! 😊");$("nm").focus();return}sOk();go(1)}
+function go(d){idx=Math.max(0,Math.min(S.length-1,idx+d));render();scrollTo(0,0)}
+function retry(){["pg","bs","is","ur","cr"].forEach(t=>Object.keys(A).forEach(k=>{if(k.startsWith(t))delete A[k]}));idx=S.findIndex(s=>s.id==="pg");render();scrollTo(0,0)}
+function restart(){A={};idx=0;render();scrollTo(0,0)}
+function render(){const s=S[idx];$("app").innerHTML='<div class="card"><div class="mrow">'+MAS+'<div class="bubble">'+s.m+'</div></div>'+s.h()+'</div>';
+$("pf").style.width=(idx/(S.length-1)*100)+"%";$("pt").textContent=Math.round(idx/(S.length-1)*100)+"%";
+const id=s.id;$("bk").disabled=idx===0;$("bk").style.visibility=id==="cover"?"hidden":"visible";
+$("nx").style.display=(id==="cover"||id==="tutup")?"none":"";$("nx").textContent=id==="cr"?"Selesai ✅":id==="hasil"?"Penutup ➡":"Lanjut ➡"}
+render();
+</script>
+</body>
+</html>
